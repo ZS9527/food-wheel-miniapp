@@ -1,0 +1,58 @@
+<view class="page-shell">
+  <view class="toolbar-card">
+    <view>
+      <view class="toolbar-title">食品列表管理</view>
+      <view class="toolbar-subtitle">每个登录用户只会看到自己的云端数据，置顶项会优先进入转盘。</view>
+    </view>
+    <button class="add-button" bindtap="openAddDialog">新增</button>
+  </view>
+
+  <view class="pager-card">
+    <view class="pager-meta">当前账号共 {{totalCount}} 条数据</view>
+    <view class="pager-inline-badge">置顶 {{pinnedCount}}</view>
+  </view>
+
+  <view class="list-card">
+    <view wx:if="{{loading}}" class="empty-state">正在加载云端数据...</view>
+    <block wx:if="{{pageItems.length}}">
+      <block wx:for="{{pageItems}}" wx:key="_id">
+        <view class="list-item {{item.top ? 'is-top' : ''}}">
+          <view class="item-main">
+            <view class="item-top">
+              <text class="item-name">{{item.name}}</text>
+              <text wx:if="{{item.top}}" class="pin-badge">置顶</text>
+            </view>
+            <view class="item-meta">创建时间：{{item.createLabel}}</view>
+          </view>
+          <view class="item-actions">
+            <button class="action-button edit" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="openEditDialog">编辑</button>
+            <button class="action-button delete" data-id="{{item._id}}" bindtap="deleteItem">删除</button>
+            <button class="action-button top" data-id="{{item._id}}" data-top="{{item.top}}" bindtap="toggleTop">{{item.top ? '取消置顶' : '置顶'}}</button>
+          </view>
+        </view>
+      </block>
+    </block>
+    <view wx:if="{{!loading && !pageItems.length}}" class="empty-state">还没有数据，先添加一个食品吧。</view>
+  </view>
+
+  <view class="pager-footer">
+    <button class="page-button" bindtap="prevPage" disabled="{{page <= 1 || loading}}">上一页</button>
+    <view class="page-indicator">{{page}} / {{totalPages}}</view>
+    <button class="page-button" bindtap="nextPage" disabled="{{page >= totalPages || loading}}">下一页</button>
+  </view>
+
+  <view class="bottom-entry">
+    <button class="primary-button" bindtap="goWheel">返回转盘</button>
+  </view>
+
+  <view wx:if="{{showDialog}}" class="dialog-mask" catchtouchmove="noop">
+    <view class="dialog-card">
+      <view class="dialog-title">{{editingId ? '编辑食品' : '新增食品'}}</view>
+      <input class="dialog-input" placeholder="请输入食品名称" maxlength="20" value="{{formName}}" focus bindinput="onNameInput" />
+      <view class="dialog-actions">
+        <button class="dialog-button cancel" bindtap="closeDialog">取消</button>
+        <button class="dialog-button confirm" bindtap="submitForm">保存</button>
+      </view>
+    </view>
+  </view>
+</view>

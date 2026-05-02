@@ -1,0 +1,101 @@
+<view class="page-shell">
+  <view class="hero-card glass">
+    <view class="hero-top">
+      <view class="hero-copy">
+        <view class="hero-badge">Cloud 3D Wheel</view>
+        <view class="hero-title">今天吃什么</view>
+        <view class="hero-subtitle">只读取置顶优先、创建顺序靠前的前 10 条数据，前 2 秒高速旋转，后 3 秒自然阻尼减速。</view>
+      </view>
+      <button class="hero-manage-button" bindtap="goManage">管理</button>
+    </view>
+  </view>
+
+  <view class="stats-card glass">
+    <view class="stat-item">
+      <view class="stat-value">{{segments.length || 0}}</view>
+      <view class="stat-label">转盘数据</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-value">{{totalCount}}</view>
+      <view class="stat-label">云端总数</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-value">{{pinnedCount}}</view>
+      <view class="stat-label">置顶数量</view>
+    </view>
+  </view>
+
+  <view class="wheel-stage" style="height: {{baseSize + 142}}px;">
+    <image class="wood-plinth" src="/assets/wheel/wheel-base.png" mode="aspectFit" style="width: {{baseSize}}px; height: {{baseSize}}px;"></image>
+
+    <view class="wheel-perspective">
+      <view class="wheel-tilt" style="width: {{wheelSize}}px; height: {{wheelSize}}px;">
+        <view class="wheel-rotator {{spinning ? 'is-spinning' : ''}}" style="width: {{wheelSize}}px; height: {{wheelSize}}px; transform: rotate({{rotationDeg}}deg); transition-duration: {{spinDuration}}ms;">
+          <view class="wheel-depth depth-4" style="width: {{wheelSize}}px; height: {{wheelSize}}px;"></view>
+          <view class="wheel-depth depth-3" style="width: {{wheelSize}}px; height: {{wheelSize}}px;"></view>
+          <view class="wheel-depth depth-2" style="width: {{wheelSize}}px; height: {{wheelSize}}px;"></view>
+          <view class="wheel-depth depth-1" style="width: {{wheelSize}}px; height: {{wheelSize}}px;"></view>
+          <view class="wheel-depth depth-0" style="width: {{wheelSize}}px; height: {{wheelSize}}px;"></view>
+
+          <view class="wheel-disc" style="width: {{wheelSize}}px; height: {{wheelSize}}px;">
+            <image wx:if="{{wheelImagePath}}" class="wheel-canvas-image" src="{{wheelImagePath}}" mode="aspectFit"></image>
+
+            <block wx:if="{{!wheelImagePath}}" wx:for="{{segments}}" wx:for-item="segment" wx:key="_id">
+              <view class="slice" style="{{segment.sliceStyle}}">
+                <view class="slice-fill" style="{{segment.fillStyle}}"></view>
+              </view>
+            </block>
+
+            <block wx:if="{{!wheelImagePath}}" wx:for="{{segments}}" wx:for-item="segment" wx:key="_id">
+              <view class="label-ring">
+                <block wx:for="{{segment.chars}}" wx:for-item="charItem" wx:key="index">
+                  <text class="label-char" style="{{charItem.style}}">{{charItem.text}}</text>
+                </block>
+              </view>
+            </block>
+
+            <view class="disc-highlight"></view>
+            <view class="disc-core"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="center-pointer" style="width: {{baseSize}}px; height: {{baseSize}}px;">
+      <image class="pointer-asset" src="/assets/wheel/wheel-pointer.png" mode="aspectFit" style="width: {{pointerSize}}px; height: {{pointerSize}}px;"></image>
+    </view>
+
+    <view class="wheel-shadow"></view>
+  </view>
+
+  <canvas id="wheelCanvas" canvas-id="wheelCanvas" type="2d" class="wheel-canvas-buffer" style="width: {{wheelSize}}px; height: {{wheelSize}}px;"></canvas>
+
+  <view class="result-card glass">
+    <view class="result-label">本次抽取结果</view>
+    <view class="result-value">{{selectedFood || '等待开始'}}</view>
+    <view class="result-tip">{{resultTip}}</view>
+  </view>
+
+  <view class="preview-card glass">
+    <view class="preview-head">
+    <view class="preview-title">当前参与转盘的前 10 项</view>
+    <view class="preview-caption">置顶优先</view>
+  </view>
+  <view wx:if="{{segments.length}}" class="wheel-list">
+      <view wx:for="{{segments}}" wx:for-item="segment" wx:key="_id" class="wheel-item-pill {{segment.top ? 'is-top' : ''}}">
+        <text class="wheel-item-name">{{segment.name}}</text>
+        <text wx:if="{{segment.top}}" class="wheel-item-tag">置顶</text>
+      </view>
+    </view>
+    <view wx:else class="empty-panel">
+      <view class="empty-title">当前还没有云端数据</view>
+      <view class="empty-subtitle">先去管理页添加你自己的食品列表，再回来开始抽取。</view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <button class="start-button" bindtap="startSpin" disabled="{{spinning || loading || !segments.length}}">
+      {{spinning ? '旋转中...' : loading ? '加载中...' : '开始'}}
+    </button>
+  </view>
+</view>

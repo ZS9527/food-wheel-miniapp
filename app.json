@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/manage/manage"
+  ],
+  "window": {
+    "navigationBarTitleText": "云端 3D 随机转盘",
+    "navigationBarBackgroundColor": "#f6f8fc",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#eef3fb",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
